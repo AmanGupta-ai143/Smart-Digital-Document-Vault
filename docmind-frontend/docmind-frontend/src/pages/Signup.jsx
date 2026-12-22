@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FileText, ArrowLeft } from "lucide-react";
+import { FileCode2, ArrowLeft } from "lucide-react";
 import { Seal } from "../components/ui.jsx";
 import AuthShowcase from "../components/AuthShowcase.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -10,13 +10,13 @@ function AuthLayout({ children }) {
     <div className="min-h-screen bg-stone-50 dark:bg-slate-950 font-sans grid md:grid-cols-2">
       <div className="hidden md:flex flex-col justify-between bg-slate-900 text-white p-10">
         <div className="flex items-center gap-2.5">
-          <Seal size={34}><FileText size={16} /></Seal>
+          <Seal size={34}><FileCode2 size={16} /></Seal>
           <span className="font-serif text-lg">DocMind AI</span>
         </div>
         <AuthShowcase />
         <div>
-          <h2 className="font-serif text-3xl leading-tight mb-3">One vault.<br />Every authorized device.</h2>
-          <p className="text-slate-400 text-sm max-w-xs dark:text-slate-500">Your documents and contacts sync securely the moment you sign in.</p>
+          <h2 className="font-serif text-3xl leading-tight mb-3">Understand any codebase.<br />Keep its docs current.</h2>
+          <p className="text-slate-400 text-sm max-w-xs dark:text-slate-500">Connect a repository and let DocMind AI map it, document it and track what changes.</p>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400">Protected by encrypted sessions.</p>
       </div>
@@ -77,7 +77,7 @@ export default function SignupPage({ onGoLogin, onBack }) {
 
         {step === 1 && (
           <>
-            <h1 className="font-serif text-2xl mb-1 text-slate-900 dark:text-slate-100">Create your vault</h1>
+            <h1 className="font-serif text-2xl mb-1 text-slate-900 dark:text-slate-100">Create your account</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Step 1 of 3 — Personal details</p>
             <div className="space-y-4">
               <input placeholder="Full name" value={form.name} onChange={(e) => set("name", e.target.value)} className="w-full border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
@@ -120,7 +120,7 @@ export default function SignupPage({ onGoLogin, onBack }) {
             <button onClick={next} className="flex-1 bg-teal-700 hover:bg-teal-800 text-white py-2.5 rounded-lg text-sm font-medium">Continue</button>
           ) : (
             <button onClick={finish} disabled={loading} className="flex-1 bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white py-2.5 rounded-lg text-sm font-medium">
-              {loading ? "Creating…" : "Create Vault"}
+              {loading ? "Creating…" : "Create Account"}
             </button>
           )}
         </div>

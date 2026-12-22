@@ -17,15 +17,20 @@ const activityRoutes = require("./routes/activity");
 const settingsRoutes = require("./routes/settings");
 const notificationRoutes = require("./routes/notifications");
 const webauthnRoutes = require("./routes/webauthn");
+const projectRoutes = require("./routes/projects");
 
 const app = express();
 
-connectDB();
+// Behind a hosting proxy (Render, Vercel) req.ip is the proxy unless Express is told how many
+// proxy hops to trust; without it every user would share one rate-limit bucket.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 1));
+
+if (process.env.NODE_ENV !== "test") connectDB();
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json({ limit: "2mb" }));
-app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+if (process.env.NODE_ENV !== "test") app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 
 const limiter = rateLimit({
   windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
@@ -47,12 +52,17 @@ app.use("/api/activity", activityRoutes);
 app.use("/api/settings", settingsRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/webauthn", webauthnRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/projects/:projectId/repository", require("./routes/repositories"));
+app.use("/api/projects/:projectId", require("./routes/analysis"));
 
 app.use((req, res) => res.status(404).json({ message: "Route not found." }));
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`[server] DocMind AI API running on port ${PORT}`));
-require("./utils/reminderScheduler").startReminderScheduler();
+if (process.env.NODE_ENV !== "test") {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => console.log(`[server] DocMind AI API running on port ${PORT}`));
+  require("./utils/reminderScheduler").startReminderScheduler();
+}
 
 module.exports = app;

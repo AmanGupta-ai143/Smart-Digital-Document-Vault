@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Upload, Sparkles, Bell, X } from "lucide-react";
+import { Sparkles, FolderGit2, ShieldCheck, X } from "lucide-react";
 import { Seal } from "./ui.jsx";
 import { updatePreferences } from "../api/resources.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -8,28 +8,23 @@ const STEPS = [
   {
     icon: Sparkles,
     title: "Welcome to DocMind AI",
-    body: "Your personal digital vault — upload your documents and let AI understand, organize, and keep track of what matters.",
+    body: "Understand, document and maintain your software projects with AI. You are among the first users, so some features are still on the way.",
   },
   {
-    icon: Upload,
-    title: "Upload your first document",
-    body: "Drag and drop a file, or browse from your device. Insurance policies, IDs, certificates — whatever you need to keep track of.",
+    icon: FolderGit2,
+    title: "Projects are coming",
+    body: "Soon you will upload a ZIP or connect a repository, and DocMind AI will map its structure, APIs and data models. The sidebar shows what is on the way.",
   },
   {
-    icon: Sparkles,
-    title: "Let AI organize it",
-    body: "DocMind AI automatically detects the category, tags, and any important dates — you just review and confirm.",
-  },
-  {
-    icon: Bell,
-    title: "Set reminders for important dates",
-    body: "When AI spots an expiry or renewal date, you can turn it into a reminder in one click, so nothing catches you off guard.",
+    icon: ShieldCheck,
+    title: "Secure your account",
+    body: "Turn on two-factor sign-in or add a passkey now. Your repositories will be protected by the same account.",
   },
 ];
 
 // Shown once to new users (gated on user.preferences.hasSeenOnboarding).
 // Skippable at any point, per spec: onboarding should never create friction.
-export default function Onboarding({ onFinish, onUpload }) {
+export default function Onboarding({ onFinish, onAction }) {
   const { setUser } = useAuth();
   const [step, setStep] = useState(0);
   const isLast = step === STEPS.length - 1;
@@ -70,10 +65,10 @@ export default function Onboarding({ onFinish, onUpload }) {
             )}
             {isLast ? (
               <button
-                onClick={async () => { await dismiss(); onUpload?.(); }}
+                onClick={async () => { await dismiss(); onAction?.(); }}
                 className="text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg px-4 py-2"
               >
-                Upload a Document
+                Open Security Center
               </button>
             ) : (
               <button onClick={() => setStep((s) => s + 1)} className="text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg px-4 py-2">Next</button>

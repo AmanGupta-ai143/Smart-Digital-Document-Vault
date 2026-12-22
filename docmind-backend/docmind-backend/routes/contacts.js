@@ -3,6 +3,9 @@ const { body, validationResult } = require("express-validator");
 const { requireAuth } = require("../middleware/auth");
 const Contact = require("../models/Contact");
 const logActivity = require("../utils/logActivity");
+const pick = require("../utils/pick");
+
+const CONTACT_FIELDS = ["name", "profileImageUrl", "phoneNumber", "alternateNumber", "email", "category", "notes", "isFavorite", "isEmergencyContact"];
 
 const router = express.Router();
 router.use(requireAuth);
@@ -41,7 +44,7 @@ router.post(
   validate,
   async (req, res, next) => {
     try {
-      const contact = await Contact.create({ ...req.body, userId: req.user._id });
+      const contact = await Contact.create({ ...pick(req.body, CONTACT_FIELDS), userId: req.user._id });
       await logActivity(req.user._id, "contact_added", `Added contact ${contact.name}`, { relatedContactId: contact._id });
       res.status(201).json({ contact });
     } catch (err) {
@@ -55,7 +58,7 @@ router.post(
  */
 router.patch("/:id", async (req, res, next) => {
   try {
-    const contact = await Contact.findOneAndUpdate({ _id: req.params.id, userId: req.user._id }, req.body, { new: true });
+    const contact = await Contact.findOneAndUpdate({ _id: req.params.id, userId: req.user._id }, pick(req.body, CONTACT_FIELDS), { new: true, runValidators: true });
     if (!contact) return res.status(404).json({ message: "Contact not found." });
 
     await logActivity(req.user._id, "contact_updated", `Updated contact ${contact.name}`, { relatedContactId: contact._id });

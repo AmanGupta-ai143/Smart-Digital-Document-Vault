@@ -1,4 +1,6 @@
 import React from "react";
+import { HashRouter } from "react-router-dom";
+import "./index.css";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
@@ -10,7 +12,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
-          <App />
+          <HashRouter>
+            <App />
+          </HashRouter>
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>

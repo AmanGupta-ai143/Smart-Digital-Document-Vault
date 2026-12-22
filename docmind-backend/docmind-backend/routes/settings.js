@@ -104,6 +104,8 @@ router.get("/export", async (req, res, next) => {
  */
 router.delete("/account", async (req, res, next) => {
   try {
+    // Projects hold imported source code, so they and their stored archives go with the account.
+    await require("../services/projectService").deleteAllProjectsOfUser(req.user._id);
     await User.findByIdAndDelete(req.user._id);
     res.json({ message: "Account deleted." });
   } catch (err) {

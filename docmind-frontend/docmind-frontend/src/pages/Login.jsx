@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FileText, ArrowLeft, Eye, EyeOff, Lock, Fingerprint } from "lucide-react";
+import { FileCode2, ArrowLeft, Eye, EyeOff, Lock, Fingerprint } from "lucide-react";
 import { Seal } from "../components/ui.jsx";
 import AuthShowcase from "../components/AuthShowcase.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -12,13 +12,13 @@ function AuthLayout({ children }) {
     <div className="min-h-screen bg-stone-50 dark:bg-slate-950 font-sans grid md:grid-cols-2">
       <div className="hidden md:flex flex-col justify-between bg-slate-900 text-white p-10">
         <div className="flex items-center gap-2.5">
-          <Seal size={34}><FileText size={16} /></Seal>
+          <Seal size={34}><FileCode2 size={16} /></Seal>
           <span className="font-serif text-lg">DocMind AI</span>
         </div>
         <AuthShowcase />
         <div>
-          <h2 className="font-serif text-3xl leading-tight mb-3">One vault.<br />Every authorized device.</h2>
-          <p className="text-slate-400 text-sm max-w-xs dark:text-slate-500">Your documents and contacts sync securely the moment you sign in — phone, laptop, or desktop.</p>
+          <h2 className="font-serif text-3xl leading-tight mb-3">Understand any codebase.<br />Keep its docs current.</h2>
+          <p className="text-slate-400 text-sm max-w-xs dark:text-slate-500">Connect a repository and let DocMind AI map it, document it and track what changes.</p>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400">Protected by encrypted sessions.</p>
       </div>
@@ -196,7 +196,7 @@ export default function LoginPage({ onGoSignup, onBack }) {
       <div className="w-full max-w-sm">
         <button onClick={onBack} className="text-sm text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 flex items-center gap-1 mb-6 dark:hover:text-slate-400"><ArrowLeft size={14} /> Back</button>
         <h1 className="font-serif text-2xl mb-1 text-slate-900 dark:text-slate-100">Welcome back</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Log in to access your vault.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Log in to your DocMind AI workspace.</p>
 
         {error && <div className="bg-rose-50 border border-rose-100 text-rose-700 text-sm rounded-lg px-3 py-2 mb-4">{error}</div>}
 
@@ -248,7 +248,7 @@ export default function LoginPage({ onGoSignup, onBack }) {
           </button>
         </form>
         <p className="text-sm text-slate-500 dark:text-slate-400 text-center mt-6">Don't have an account? <button onClick={onGoSignup} className="text-teal-700 font-medium">Create Account</button></p>
-        <p className="text-xs text-slate-400 dark:text-slate-500 text-center mt-4">Your personal vault is protected and accessible only through authorized accounts and devices.</p>
+        <p className="text-xs text-slate-400 dark:text-slate-500 text-center mt-4">Your account is protected by encrypted sessions, optional two-factor sign-in and passkeys.</p>
       </div>
     </AuthLayout>
   );

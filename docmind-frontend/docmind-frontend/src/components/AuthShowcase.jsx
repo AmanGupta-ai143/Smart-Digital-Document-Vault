@@ -1,15 +1,15 @@
 import React from "react";
-import { Search, FileText, Award, HeartPulse, Briefcase, GraduationCap, Sparkles, Bell, CheckCircle2, Lock } from "lucide-react";
+import { FolderGit2, FileCode2, Database, ShieldCheck, Check, AlertCircle, Lock } from "lucide-react";
 
 /**
- * Product preview for the left panel of the login / signup pages.
- * Pure JSX + Tailwind (no image files). Shows 2 rows on short screens and 4 on taller ones so it never crowds the heading.
+ * Decorative preview for the left panel of the login / signup pages. It is an illustration of the
+ * product idea, so it says so and shows no numbers or real project data.
  */
 const ROWS = [
-  { icon: GraduationCap, tile: "bg-blue-500/15 text-blue-300", name: "Semester 5 Marksheet.pdf", meta: "Education · 402 KB", status: { icon: Sparkles, text: "AI summarised", tone: "bg-teal-500/15 text-teal-300" } },
-  { icon: Briefcase, tile: "bg-teal-500/15 text-teal-300", name: "Internship Offer Letter.pdf", meta: "Career · 261 KB", status: { icon: Bell, text: "Due in 9 days", tone: "bg-amber-500/15 text-amber-300" } },
-  { icon: HeartPulse, tile: "bg-emerald-500/15 text-emerald-300", name: "Health Insurance Policy.pdf", meta: "Health · 958 KB", status: { icon: Bell, text: "Renews in 18 days", tone: "bg-amber-500/15 text-amber-300" } },
-  { icon: Award, tile: "bg-violet-500/15 text-violet-300", name: "Python Certification.pdf", meta: "Certificates · 322 KB", status: { icon: CheckCircle2, text: "Stored", tone: "bg-emerald-500/15 text-emerald-300" } },
+  { icon: FileCode2, tile: "bg-teal-500/15 text-teal-300", name: "routes/auth.js", meta: "Express routes", status: { icon: Check, text: "Documented", tone: "bg-emerald-500/15 text-emerald-300" } },
+  { icon: Database, tile: "bg-violet-500/15 text-violet-300", name: "models/User.js", meta: "Mongoose model", status: { icon: AlertCircle, text: "Needs update", tone: "bg-amber-500/15 text-amber-300" } },
+  { icon: ShieldCheck, tile: "bg-blue-500/15 text-blue-300", name: "middleware/auth.js", meta: "Middleware", status: { icon: Check, text: "Documented", tone: "bg-emerald-500/15 text-emerald-300" } },
+  { icon: FileCode2, tile: "bg-teal-500/15 text-teal-300", name: "services/aiService.js", meta: "Service", status: { icon: AlertCircle, text: "Needs update", tone: "bg-amber-500/15 text-amber-300" } },
 ];
 
 export default function AuthShowcase() {
@@ -18,14 +18,11 @@ export default function AuthShowcase() {
       <div className="relative">
         <div className="absolute -inset-6 rounded-[2rem] bg-teal-500/10 blur-3xl" />
         <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-800/70 shadow-2xl">
-          {/* search bar */}
           <div className="flex items-center gap-3 border-b border-white/5 px-5 py-4">
-            <Search size={16} className="text-slate-400" />
-            <span className="flex-1 text-sm text-slate-400">Search your documents…</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/15 px-2.5 py-1 text-xs font-medium text-teal-300"><Sparkles size={12} /> Ask AI</span>
+            <FolderGit2 size={16} className="text-slate-400" />
+            <span className="flex-1 text-sm text-slate-300">Documentation status</span>
+            <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-slate-300">Illustration</span>
           </div>
-
-          {/* document rows */}
           <div className="divide-y divide-white/5">
             {ROWS.map((r, i) => (
               <div key={r.name} className={`${i >= 2 ? "hidden [@media(min-height:780px)]:flex" : "flex"} items-center gap-3 px-5 py-3.5`}>
@@ -40,10 +37,8 @@ export default function AuthShowcase() {
               </div>
             ))}
           </div>
-
-          {/* footer */}
           <div className="flex items-center gap-2 border-t border-white/5 bg-slate-900/40 px-5 py-3 text-xs text-slate-400">
-            <Lock size={13} className="text-teal-300" /> Private storage · Passkey &amp; 2FA protected
+            <Lock size={13} className="text-teal-300" /> Private workspace · Passkey &amp; 2FA protected
           </div>
         </div>
       </div>

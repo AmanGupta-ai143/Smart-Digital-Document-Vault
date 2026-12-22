@@ -1,12 +1,14 @@
 const express = require("express");
 const { body, validationResult } = require("express-validator");
-const jwt = require("jsonwebtoken");
 const speakeasy = require("speakeasy");
 const QRCode = require("qrcode");
 const User = require("../models/User");
 const { requireAuth } = require("../middleware/auth");
+const { authLimiter } = require("../middleware/rateLimiter");
 const {
   signAccessToken,
+  signPendingToken,
+  verifyPendingToken,
   generateRefreshToken,
   hashRefreshToken,
   compareRefreshToken,
@@ -30,6 +32,7 @@ function validate(req, res, next) {
  */
 router.post(
   "/signup",
+  authLimiter,
   [
     body("name").trim().notEmpty().withMessage("Name is required."),
     body("email").isEmail().withMessage("A valid email is required.").normalizeEmail(),
@@ -70,6 +73,7 @@ router.post(
  */
 router.post(
   "/login",
+  authLimiter,
   [body("email").isEmail().normalizeEmail(), body("password").notEmpty()],
   validate,
   async (req, res, next) => {
@@ -100,7 +104,7 @@ router.post(
 
       if (user.twoFactorEnabled) {
         await user.save();
-        const pendingToken = jwt.sign({ sub: user._id.toString(), type: "2fa_pending", deviceLabel, deviceType }, process.env.JWT_SECRET, { expiresIn: "10m" });
+        const pendingToken = signPendingToken({ sub: user._id.toString(), deviceLabel, deviceType });
         return res.json({ requires2FA: true, pendingToken });
       }
 
@@ -126,6 +130,7 @@ router.post(
  */
 router.post(
   "/2fa/login-verify",
+  authLimiter,
   [body("pendingToken").notEmpty(), body("token").isLength({ min: 6, max: 6 })],
   validate,
   async (req, res, next) => {
@@ -133,11 +138,10 @@ router.post(
       const { pendingToken, token } = req.body;
       let payload;
       try {
-        payload = jwt.verify(pendingToken, process.env.JWT_SECRET);
+        payload = verifyPendingToken(pendingToken);
       } catch {
         return res.status(401).json({ message: "Your sign-in attempt expired. Please log in again." });
       }
-      if (payload.type !== "2fa_pending") return res.status(401).json({ message: "Invalid verification request." });
 
       const user = await User.findById(payload.sub).select("+twoFactorSecret");
       if (!user || !user.twoFactorEnabled) return res.status(401).json({ message: "Invalid verification request." });
@@ -189,7 +193,7 @@ async function issueSession(user, req, deviceLabel = "Unknown device", deviceTyp
 /**
  * POST /api/auth/refresh — exchange a valid refresh token for a new access token.
  */
-router.post("/refresh", async (req, res, next) => {
+router.post("/refresh", authLimiter, async (req, res, next) => {
   try {
     const { refreshToken } = req.body;
     if (!refreshToken || !refreshToken.includes(".")) {
@@ -286,8 +290,10 @@ router.post(
       if (!valid) return res.status(401).json({ message: "Current password is incorrect." });
 
       await user.setPassword(req.body.newPassword);
+      // A password change signs every other device out; this one stays signed in.
+      user.devices = user.devices.filter((d) => d._id.toString() === req.deviceId);
       await user.save();
-      await logActivity(user._id, "password_changed", "Password changed.");
+      await logActivity(user._id, "password_changed", "Password changed. Other devices were signed out.");
       res.json({ message: "Password updated." });
     } catch (err) {
       next(err);
@@ -310,7 +316,7 @@ router.get("/me", requireAuth, (req, res) => {
  * POST /api/auth/verify-email
  * Body: { code }
  */
-router.post("/verify-email", requireAuth, [body("code").isLength({ min: 6, max: 6 })], validate, async (req, res, next) => {
+router.post("/verify-email", requireAuth, authLimiter, [body("code").isLength({ min: 6, max: 6 })], validate, async (req, res, next) => {
   try {
     if (req.user.emailVerified) {
       return res.json({ message: "Email already verified.", user: req.user.toSafeJSON() });
@@ -383,7 +389,7 @@ router.post("/2fa/setup", requireAuth, async (req, res, next) => {
  * POST /api/auth/2fa/verify — confirms setup with a real 6-digit code
  * from the authenticator app, then turns 2FA on.
  */
-router.post("/2fa/verify", requireAuth, [body("token").isLength({ min: 6, max: 6 })], validate, async (req, res, next) => {
+router.post("/2fa/verify", requireAuth, authLimiter, [body("token").isLength({ min: 6, max: 6 })], validate, async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id).select("+pendingTwoFactorSecret");
     if (!user.pendingTwoFactorSecret) {
@@ -411,7 +417,7 @@ router.post("/2fa/verify", requireAuth, [body("token").isLength({ min: 6, max: 6
  * POST /api/auth/2fa/disable — requires the current password as
  * confirmation before turning off a security feature.
  */
-router.post("/2fa/disable", requireAuth, [body("password").notEmpty()], validate, async (req, res, next) => {
+router.post("/2fa/disable", requireAuth, authLimiter, [body("password").notEmpty()], validate, async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id).select("+passwordHash");
     const valid = await user.comparePassword(req.body.password);
@@ -435,7 +441,7 @@ router.post("/2fa/disable", requireAuth, [body("password").notEmpty()], validate
  * POST /api/auth/forgot-password — emails a 6-digit reset code.
  * Always answers the same way so it can't be used to find out who has an account.
  */
-router.post("/forgot-password", [body("email").isEmail().normalizeEmail()], validate, async (req, res, next) => {
+router.post("/forgot-password", authLimiter, [body("email").isEmail().normalizeEmail()], validate, async (req, res, next) => {
   try {
     const user = await User.findOne({ email: req.body.email });
     if (user) {
@@ -455,6 +461,7 @@ router.post("/forgot-password", [body("email").isEmail().normalizeEmail()], vali
  */
 router.post(
   "/reset-password",
+  authLimiter,
   [
     body("email").isEmail().normalizeEmail(),
     body("code").isLength({ min: 6, max: 6 }),

@@ -106,7 +106,7 @@ userSchema.methods.comparePassword = function (plainPassword) {
  * caller can email it. Reused for both initial signup and "resend code".
  */
 userSchema.methods.setEmailVerificationCode = async function () {
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const code = require("crypto").randomInt(100000, 1000000).toString();
   const salt = await bcrypt.genSalt(10);
   this.emailVerificationCodeHash = await bcrypt.hash(code, salt);
   this.emailVerificationExpires = new Date(Date.now() + 15 * 60 * 1000);

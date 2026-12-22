@@ -5,6 +5,9 @@ const Reminder = require("../models/Reminder");
 const Document = require("../models/Document");
 const logActivity = require("../utils/logActivity");
 const notify = require("../utils/notify");
+const pick = require("../utils/pick");
+
+const REMINDER_CREATE_FIELDS = ["title", "date", "notes", "repeat", "priority", "documentId", "source"];
 
 const router = express.Router();
 router.use(requireAuth);
@@ -61,11 +64,17 @@ router.get("/ai-detected", async (req, res, next) => {
  */
 router.post(
   "/",
-  [body("title").trim().notEmpty(), body("date").isISO8601()],
+  [body("title").trim().notEmpty(), body("date").isISO8601(), body("documentId").optional({ nullable: true }).isMongoId()],
   validate,
   async (req, res, next) => {
     try {
-      const reminder = await Reminder.create({ ...req.body, userId: req.user._id });
+      // A reminder may only point at a document the caller owns.
+      if (req.body.documentId) {
+        const owned = await Document.findOne({ _id: req.body.documentId, userId: req.user._id }).select("_id");
+        if (!owned) return res.status(400).json({ message: "That document was not found." });
+      }
+
+      const reminder = await Reminder.create({ ...pick(req.body, REMINDER_CREATE_FIELDS), userId: req.user._id });
 
       if (req.body.source === "ai_detected" && req.body.documentId && req.body.dateIndex !== undefined) {
         await Document.updateOne(

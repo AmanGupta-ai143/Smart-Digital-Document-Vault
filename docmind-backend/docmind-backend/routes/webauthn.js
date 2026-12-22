@@ -8,6 +8,7 @@ const {
 } = require("@simplewebauthn/server");
 const User = require("../models/User");
 const { requireAuth } = require("../middleware/auth");
+const { authLimiter } = require("../middleware/rateLimiter");
 const { signAccessToken, generateRefreshToken, hashRefreshToken } = require("../utils/tokens");
 const logActivity = require("../utils/logActivity");
 const notify = require("../utils/notify");
@@ -178,7 +179,7 @@ router.post("/login/options", async (req, res, next) => {
  * POST /api/webauthn/login/verify
  * Body: { credentialResponse, challengeToken, deviceLabel, deviceType }
  */
-router.post("/login/verify", async (req, res, next) => {
+router.post("/login/verify", authLimiter, async (req, res, next) => {
   try {
     if (!requireConfig(res)) return;
 

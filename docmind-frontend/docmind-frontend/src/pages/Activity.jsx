@@ -47,7 +47,7 @@ export default function ActivityPage() {
   return (
     <div className="p-5 md:p-8 max-w-3xl mx-auto">
       <h1 className="font-serif text-2xl text-slate-900 mb-1 dark:text-slate-100">Activity History</h1>
-      <p className="text-slate-500 text-sm mb-6 dark:text-slate-400">A record of what's happened in your vault.</p>
+      <p className="text-slate-500 text-sm mb-6 dark:text-slate-400">A record of recent activity on your account.</p>
 
       {loading ? <Spinner label="Loading activity…" /> : error ? <ErrorState message={error} onRetry={load} /> : logs.length === 0 ? (
         <div className="flex flex-col items-center py-16 text-center">
