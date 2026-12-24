@@ -53,7 +53,18 @@ function AuthedApp() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const page = pageKeyFromPath(pathname);
-  const setPage = (key) => navigate(PAGE_PATHS[key] || "/");
+  const projectMatch = pathname.match(/^\/projects\/([^/]+)/);
+  const activeProjectId = projectMatch?.[1];
+  const setPage = (key) => {
+    if (activeProjectId) {
+      if (key === "architecture") return navigate(`/projects/${activeProjectId}/architecture`);
+      if (key === "codebase-assistant") return navigate(`/projects/${activeProjectId}/assistant`);
+      if (key === "changes") return navigate(`/projects/${activeProjectId}/changes`);
+      if (key === "docs") return navigate(`/projects/${activeProjectId}/documentation/history`);
+      if (key === "explorer" || key === "api-explorer") return navigate(`/projects/${activeProjectId}`);
+    }
+    navigate(PAGE_PATHS[key] || "/");
+  };
 
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
