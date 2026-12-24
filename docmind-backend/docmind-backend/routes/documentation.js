@@ -78,8 +78,12 @@ router.post("/generate", generateLimiter, [body("types").optional().isArray({ mi
     const ownerId = req.user._id;
     if (req.project.status === "archived") return res.status(409).json({ message: "Restore this project before generating documentation." });
     if (!isAiConfigured()) return res.status(503).json({ message: "AI is not configured on this server." });
-    const { analysis } = await currentAnalysis(req.project, ownerId);
-    if (!analysis) return res.status(409).json({ message: "Import and analyse code before generating documentation." });
+    let { analysis } = await currentAnalysis(req.project, ownerId);
+    if (!analysis) {
+      analysis = await Analysis.findOne({ projectId: req.project._id, ownerId }).sort({ createdAt: -1 }).lean();
+    }
+    const hasFiles = analysis || (await require("../models/CodeFile").exists({ projectId: req.project._id, ownerId }));
+    if (!hasFiles) return res.status(409).json({ message: "Import and analyse code before generating documentation." });
 
     const startOfDay = new Date(); startOfDay.setUTCHours(0, 0, 0, 0);
     if ((await AnalysisJob.countDocuments({ ownerId, type: "documentation", createdAt: { $gte: startOfDay } })) >= DAILY_LIMIT()) {
