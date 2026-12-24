@@ -6,6 +6,10 @@ jest.mock("../models/Repository", () => require("./workerHarness").models.reposi
 jest.mock("../models/Analysis", () => require("./workerHarness").models.analysis());
 jest.mock("../models/CodeFile", () => require("./workerHarness").models.codeFile());
 jest.mock("../models/AnalysisJob", () => require("./workerHarness").models.job());
+jest.mock("../models/CodeSymbol", () => require("./workerHarness").models.symbol());
+jest.mock("../models/Dependency", () => require("./workerHarness").models.dependency());
+jest.mock("../models/Documentation", () => require("./workerHarness").models.documentation());
+jest.mock("../models/DocumentationVersion", () => require("./workerHarness").models.docVersion());
 jest.mock("../services/archiveStorage", () => ({ get: jest.fn(), put: jest.fn().mockResolvedValue({}), remove: jest.fn().mockResolvedValue({}) }));
 jest.mock("../utils/logActivity", () => jest.fn().mockResolvedValue(undefined));
 jest.mock("../utils/notify", () => jest.fn().mockResolvedValue(undefined));
@@ -18,6 +22,8 @@ const Repository = require("../models/Repository");
 const Analysis = require("../models/Analysis");
 const CodeFile = require("../models/CodeFile");
 const AnalysisJob = require("../models/AnalysisJob");
+const CodeSymbol = require("../models/CodeSymbol");
+const Dependency = require("../models/Dependency");
 const storage = require("../services/archiveStorage");
 const { buildZip } = require("./zipHelper");
 const app = require("../server");
@@ -30,7 +36,7 @@ const as = (u) => ({ Authorization: `Bearer ${accessToken(u._id, "dev1", { type:
 let zip, project;
 beforeAll(async () => { zip = await buildZip([{ name: "a.js", content: "1" }, { name: "b.ts", content: "2" }]); });
 beforeEach(() => {
-  [Project, Repository, Analysis, CodeFile, AnalysisJob].forEach((m) => m.__reset());
+  [Project, Repository, Analysis, CodeFile, CodeSymbol, Dependency, AnalysisJob].forEach((m) => m.__reset());
   jest.clearAllMocks();
   User.findById.mockImplementation((id) => query([alice, bob].find((u) => u._id === id) || null));
   project = Project.__seed({ ownerId: alice._id, name: "Shop" });
@@ -223,3 +229,86 @@ describe("ZIP import: status, files, jobs", () => {
     expect((await request(app).delete(`/api/projects/${theirs._id}/repository`).set(as(alice))).status).toBe(404);
   });
 });
+
+describe("code analysis endpoints", () => {
+  let p; let analysis;
+  beforeEach(() => {
+    p = Project.__seed({ ownerId: alice._id, name: `Code-${Math.random()}` });
+    const repo = Repository.__seed({ projectId: p._id, ownerId: alice._id, revision: "r", archive: { fileName: "x.zip", sizeBytes: 1, sha256: "s", storageKey: "k" } });
+    analysis = Analysis.__seed({ ownerId: alice._id, projectId: p._id, repositoryId: repo._id, revision: "r", status: "completed", insights: { cycles: [["a.js", "b.js"]] } });
+    repo.latestAnalysisId = analysis._id;
+    const base = { ownerId: alice._id, projectId: p._id, analysisId: analysis._id };
+    CodeSymbol.__seed({ ...base, type: "function", name: "helper", file: "lib.js", line: 3, exported: true, details: { params: [] } });
+    CodeSymbol.__seed({ ...base, type: "component", name: "App", file: "App.jsx", line: 1, details: { props: [] } });
+    CodeSymbol.__seed({ ...base, type: "route", name: "GET /api/x", file: "r.js", line: 5, details: { method: "GET", fullPath: "/api/x", auth: "required" } });
+    CodeSymbol.__seed({ ...base, type: "route", name: "POST /api/x", file: "r.js", line: 6, details: { method: "POST", fullPath: "/api/x", auth: "none-detected" } });
+    CodeSymbol.__seed({ ...base, type: "model", name: "Thing", file: "m.js", line: 2, details: { fields: [{ path: "a", type: "String" }] } });
+    Dependency.__seed({ ...base, manifestPath: "package.json", name: "express", version: "4", depType: "dependencies", usedBy: 2, status: "used" });
+    Dependency.__seed({ ...base, manifestPath: "package.json", name: "lodash", version: "4", depType: "dependencies", usedBy: 0, status: "possibly-unused", reason: "r" });
+    Dependency.__seed({ ...base, manifestPath: "package.json", name: "jest", version: "29", depType: "devDependencies", usedBy: 0, status: "used" });
+    CodeFile.__seed({ ...base, path: "a.js", parseStatus: "parsed", imports: [{ source: "./b", kind: "internal", resolved: "b.js" }, { source: "express", kind: "package" }] });
+    CodeFile.__seed({ ...base, path: "b.js", parseStatus: "parsed", imports: [{ source: "./a", kind: "internal", resolved: "a.js" }] });
+  });
+  const get = (path, u = alice) => request(app).get(`/api/projects/${p._id}${path}`).set(as(u));
+
+  test("lists symbols, filtered by type, name and file", async () => {
+    expect((await get("/symbols")).body.total).toBe(5);
+    expect((await get("/symbols?type=function")).body.symbols.map((s) => s.name)).toEqual(["helper"]);
+    expect((await get("/symbols?q=app")).body.symbols.map((s) => s.name)).toEqual(["App"]);
+    expect((await get("/symbols?file=r.js")).body.total).toBe(2);
+    expect((await get("/symbols?exported=true")).body.total).toBe(1);
+    expect((await get("/symbols?type=weird")).status).toBe(400);
+  });
+
+  test("lists endpoints, filtered by method and by whether authentication was detected", async () => {
+    const all = (await get("/endpoints")).body;
+    expect(all.symbols.map((s) => s.name)).toEqual(["GET /api/x", "POST /api/x"]);
+    expect((await get("/endpoints?method=post")).body.symbols.map((s) => s.name)).toEqual(["POST /api/x"]);
+    expect((await get("/endpoints?auth=none-detected")).body.symbols.map((s) => s.name)).toEqual(["POST /api/x"]);
+    expect((await get("/endpoints?auth=maybe")).status).toBe(400);
+  });
+
+  test("lists models and dependencies", async () => {
+    expect((await get("/models")).body.symbols[0]).toMatchObject({ name: "Thing", details: { fields: [{ path: "a" }] } });
+    expect((await get("/dependencies")).body.dependencies.map((d) => d.name)).toEqual(["express", "jest", "lodash"]);
+    expect((await get("/dependencies?type=devDependencies")).body.dependencies.map((d) => d.name)).toEqual(["jest"]);
+    expect((await get("/dependencies?status=possibly-unused")).body.dependencies.map((d) => d.name)).toEqual(["lodash"]);
+  });
+
+  test("returns the import graph with cycles, internal edges only", async () => {
+    const g = (await get("/graph")).body;
+    expect(g.edges).toEqual([{ from: "a.js", to: "b.js" }, { from: "b.js", to: "a.js" }]);
+    expect(g.cycles).toEqual([["a.js", "b.js"]]);
+    expect(g.truncated).toBe(false);
+  });
+
+  test("another user gets 404 from every code endpoint, and an unanalysed project returns empty results", async () => {
+    for (const path of ["/symbols", "/endpoints", "/models", "/dependencies", "/graph"]) expect((await get(path, bob)).status).toBe(404);
+    const empty = Project.__seed({ ownerId: alice._id, name: "Empty" });
+    expect((await request(app).get(`/api/projects/${empty._id}/symbols`).set(as(alice))).body).toMatchObject({ symbols: [], total: 0 });
+    expect((await request(app).get(`/api/projects/${empty._id}/dependencies`).set(as(alice))).body.dependencies).toEqual([]);
+  });
+
+  test("never returns data from another user's analysis, even with a guessed project id", async () => {
+    const theirs = Project.__seed({ ownerId: bob._id, name: "Theirs" });
+    const repo = Repository.__seed({ projectId: theirs._id, ownerId: bob._id, revision: "r", archive: { sha256: "s", storageKey: "k" } });
+    const a = Analysis.__seed({ ownerId: bob._id, projectId: theirs._id, repositoryId: repo._id, revision: "r", status: "completed" });
+    repo.latestAnalysisId = a._id;
+    CodeSymbol.__seed({ ownerId: bob._id, projectId: theirs._id, analysisId: a._id, type: "function", name: "bobSecret", file: "x.js" });
+    expect((await request(app).get(`/api/projects/${theirs._id}/symbols`).set(as(alice))).status).toBe(404);
+    expect(JSON.stringify((await get("/symbols")).body)).not.toContain("bobSecret");
+  });
+
+  test("file rows expose parse status and imports but no source text", async () => {
+    const res = await get("/files");
+    expect(res.body.files[0]).toMatchObject({ parseStatus: "parsed" });
+    expect(JSON.stringify(res.body)).not.toMatch(/ownerId|analysisId/);
+  });
+
+  test("removing imported code also removes symbols and dependencies", async () => {
+    expect((await request(app).delete(`/api/projects/${p._id}/repository`).set(as(alice))).status).toBe(200);
+    expect(CodeSymbol.__docs.filter((x) => x.projectId === p._id)).toHaveLength(0);
+    expect(Dependency.__docs.filter((x) => x.projectId === p._id)).toHaveLength(0);
+  });
+});
+

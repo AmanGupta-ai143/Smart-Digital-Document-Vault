@@ -6,6 +6,7 @@ jest.mock("../utils/logActivity", () => jest.fn().mockResolvedValue(undefined));
 jest.mock("../services/projectService", () => ({
   hasActiveJob: jest.fn().mockResolvedValue(false),
   deleteRepositoryData: jest.fn().mockResolvedValue(undefined),
+  deleteDocumentation: jest.fn().mockResolvedValue(undefined),
   deleteAllProjectsOfUser: jest.fn().mockResolvedValue(undefined),
   refreshAnalysisStatus: jest.fn(),
 }));
@@ -196,6 +197,7 @@ describe("project API: update, archive, delete", () => {
   test("delete removes the project permanently, together with its imported data", async () => {
     expect((await request(app).delete(url()).set(as(alice))).status).toBe(200);
     expect(projectService.deleteRepositoryData).toHaveBeenCalledTimes(1);
+    expect(projectService.deleteDocumentation).toHaveBeenCalledTimes(1);
     expect(Project.__store).toHaveLength(0);
     expect((await request(app).get(url()).set(as(alice))).status).toBe(404);
   });

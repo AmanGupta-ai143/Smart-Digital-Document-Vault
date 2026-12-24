@@ -30,7 +30,7 @@ router.get("/", async (req, res, next) => {
     const ownerId = req.user._id;
     const [repository, job] = await Promise.all([
       Repository.findOne({ projectId, ownerId }),
-      AnalysisJob.findOne({ projectId, ownerId }).sort({ createdAt: -1 }),
+      AnalysisJob.findOne({ projectId, ownerId, type: "import" }).sort({ createdAt: -1 }),
     ]);
     const analysis = repository?.latestAnalysisId ? await Analysis.findOne({ _id: repository.latestAnalysisId, projectId, ownerId }) : null;
     res.json({ repository: repositoryPublic(repository), analysis: analysisPublic(analysis), job: jobPublic(job) });

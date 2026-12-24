@@ -3,6 +3,14 @@ jest.mock("../models/Repository", () => require("./workerHarness").models.reposi
 jest.mock("../models/Analysis", () => require("./workerHarness").models.analysis());
 jest.mock("../models/CodeFile", () => require("./workerHarness").models.codeFile());
 jest.mock("../models/AnalysisJob", () => require("./workerHarness").models.job());
+jest.mock("../models/CodeSymbol", () => require("./workerHarness").models.symbol());
+jest.mock("../models/Dependency", () => require("./workerHarness").models.dependency());
+jest.mock("../models/Documentation", () => require("./workerHarness").models.documentation());
+jest.mock("../models/DocumentationVersion", () => require("./workerHarness").models.docVersion());
+jest.mock("../analyzers/projectAnalyzer", () => {
+  const actual = jest.requireActual("../analyzers/projectAnalyzer");
+  return { ...actual, analyzeProject: jest.fn(actual.analyzeProject) };
+});
 jest.mock("../services/archiveStorage", () => ({ get: jest.fn(), put: jest.fn(), remove: jest.fn() }));
 
 const crypto = require("crypto");
@@ -10,6 +18,9 @@ const Project = require("../models/Project");
 const Repository = require("../models/Repository");
 const Analysis = require("../models/Analysis");
 const CodeFile = require("../models/CodeFile");
+const CodeSymbol = require("../models/CodeSymbol");
+const Dependency = require("../models/Dependency");
+const { analyzeProject } = require("../analyzers/projectAnalyzer");
 const AnalysisJob = require("../models/AnalysisJob");
 const storage = require("../services/archiveStorage");
 const queue = require("../services/jobQueue");
@@ -37,7 +48,7 @@ const sample = () => buildZip([
 ]);
 
 beforeEach(() => {
-  [Project, Repository, Analysis, CodeFile, AnalysisJob].forEach((m) => m.__reset());
+  [Project, Repository, Analysis, CodeFile, CodeSymbol, Dependency, AnalysisJob].forEach((m) => m.__reset());
   jest.clearAllMocks();
   jest.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -152,3 +163,92 @@ describe("import worker", () => {
     expect(storage.get).not.toHaveBeenCalled();
   });
 });
+
+const codeProject = () => buildZip([
+  { name: "app/package.json", content: JSON.stringify({ main: "server.js", dependencies: { express: "^4.0.0", lodash: "^4.0.0" } }) },
+  { name: "app/server.js", content: 'const express = require("express");\nconst app = express();\nconst r = require("./routes/items");\napp.use("/api/items", r);\napp.listen(process.env.PORT);\n' },
+  { name: "app/routes/items.js", content: 'const router = require("express").Router();\nconst { requireAuth } = require("../auth");\nrouter.get("/", requireAuth, list);\nfunction list() {}\nmodule.exports = router;\n' },
+  { name: "app/auth.js", content: "exports.requireAuth = (req, res, next) => next();\n" },
+  { name: "app/models/Item.js", content: 'const mongoose = require("mongoose");\nmodule.exports = mongoose.model("Item", new mongoose.Schema({ name: { type: String, required: true } }));\n' },
+  { name: "app/.env", content: "TOKEN=never-store-me" },
+]);
+
+describe("import worker: code analysis", () => {
+  test("stores symbols, dependencies and insights, tied to the same analysis and owner", async () => {
+    const { project, job } = await setup(await codeProject());
+    await runOne(job);
+    expect(job.status).toBe("completed");
+
+    const [analysis] = Analysis.__docs;
+    expect(analysis.insights.counts).toMatchObject({ routes: 1, models: 1 });
+    expect(analysis.insights.frameworks).toContain("Express");
+    expect(analysis.insights.entryPoints.map((e) => e.path)).toContain("server.js");
+
+    const route = CodeSymbol.__docs.find((x) => x.type === "route");
+    expect(route).toMatchObject({ name: "GET /api/items", ownerId: alice, projectId: project._id, analysisId: analysis._id });
+    expect(route.details).toMatchObject({ auth: "required", authVia: "requireAuth", mounted: true, handler: "list" });
+    expect(CodeSymbol.__docs.find((x) => x.type === "model")).toMatchObject({ name: "Item" });
+
+    expect(Dependency.__docs.map((d) => `${d.name}:${d.status}`).sort()).toEqual(["express:used", "lodash:possibly-unused"]);
+    Dependency.__docs.forEach((d) => expect(d).toMatchObject({ ownerId: alice, projectId: project._id, analysisId: analysis._id }));
+
+    const files = Object.fromEntries(CodeFile.__docs.map((f) => [f.path, f]));
+    expect(files["routes/items.js"]).toMatchObject({ parseStatus: "parsed", symbolCount: 2 });
+    expect(files["routes/items.js"].imports.find((i) => i.source === "../auth").resolved).toBe("auth.js");
+    expect(files["server.js"].envVars).toEqual(["PORT"]);
+    // Frameworks come from what package.json declares; mongoose is imported but not declared here.
+    expect(project.techStack.frameworks).toEqual(["Express"]);
+    expect(analysis.insights.undeclaredPackages).toEqual([{ name: "mongoose", files: 1 }]);
+  });
+
+  test("source text and secret values are never stored", async () => {
+    const { job } = await setup(await codeProject());
+    await runOne(job);
+    const everything = JSON.stringify([Analysis.__docs, CodeFile.__docs, CodeSymbol.__docs, Dependency.__docs]);
+    expect(everything).not.toContain("never-store-me");
+    expect(everything).not.toContain("app.listen(process.env.PORT)"); // no source lines
+    expect(everything).not.toContain("module.exports = router");
+  });
+
+  test("a re-import replaces symbols and dependencies instead of piling up", async () => {
+    const first = await setup(await codeProject());
+    await runOne(first.job);
+    const symbols = CodeSymbol.__docs.length;
+    const deps = Dependency.__docs.length;
+    await queue.enqueue({ ownerId: alice, projectId: first.project._id, repositoryId: first.repo._id, revision: first.repo.revision });
+    await runOne(await queue.claimNext("w1"));
+    expect(CodeSymbol.__docs).toHaveLength(symbols);
+    expect(Dependency.__docs).toHaveLength(deps);
+    expect(new Set(CodeSymbol.__docs.map((x) => x.analysisId)).size).toBe(1);
+  });
+
+  test("if code analysis itself breaks, the file inventory is still saved and the import completes", async () => {
+    analyzeProject.mockRejectedValueOnce(new Error("analyser bug"));
+    const { job } = await setup(await codeProject());
+    await runOne(job);
+    expect(job.status).toBe("completed");
+    expect(Analysis.__docs[0].insights.failed).toBe(true);
+    expect(CodeFile.__docs.length).toBeGreaterThan(0);
+    expect(CodeSymbol.__docs).toHaveLength(0);
+  });
+
+  test("failed code analysis does not mark the file rows as analysed", async () => {
+    analyzeProject.mockRejectedValueOnce(new Error("analyser bug"));
+    const { job } = await setup(await codeProject());
+    await runOne(job);
+    CodeFile.__docs.forEach((f) => expect(f.parseStatus || "not_analysed").toBe("not_analysed"));
+  });
+
+  test("an oversized symbol payload is trimmed rather than rejected", async () => {
+    const big = "x".repeat(3000);
+    const fields = Array.from({ length: 200 }, (_, i) => `f${i}: { type: String, default: "${big.slice(0, 40)}" }`).join(",");
+    const zip = await buildZip([{ name: "m.js", content: `const mongoose = require("mongoose");\nmodule.exports = mongoose.model("Big", new mongoose.Schema({ ${fields} }));\n` }]);
+    const { job } = await setup(zip);
+    await runOne(job);
+    expect(job.status).toBe("completed");
+    const model = CodeSymbol.__docs.find((x) => x.type === "model");
+    expect(model.details.fields.length).toBeLessThanOrEqual(200);
+    expect(JSON.stringify(model.details).length).toBeLessThan(40000);
+  });
+});
+

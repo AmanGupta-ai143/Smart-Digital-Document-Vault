@@ -3,7 +3,10 @@ const Repository = require("../models/Repository");
 const Analysis = require("../models/Analysis");
 const CodeFile = require("../models/CodeFile");
 const AnalysisJob = require("../models/AnalysisJob");
+const CodeSymbol = require("../models/CodeSymbol");
+const Dependency = require("../models/Dependency");
 const storage = require("./archiveStorage");
+const { deleteDocumentation } = require("./documentation/docService");
 
 const hasActiveJob = async (projectId, ownerId) => !!(await AnalysisJob.findOne({ projectId, ownerId, active: true }));
 
@@ -12,6 +15,8 @@ async function deleteRepositoryData({ _id: projectId, ownerId }) {
   const repo = await Repository.findOne({ projectId, ownerId });
   await Promise.all([
     CodeFile.deleteMany({ projectId, ownerId }),
+    CodeSymbol.deleteMany({ projectId, ownerId }),
+    Dependency.deleteMany({ projectId, ownerId }),
     Analysis.deleteMany({ projectId, ownerId }),
     AnalysisJob.deleteMany({ projectId, ownerId }),
     Repository.deleteMany({ projectId, ownerId }),
@@ -31,8 +36,8 @@ async function refreshAnalysisStatus(projectId, ownerId) {
 async function deleteAllProjectsOfUser(ownerId) {
   await AnalysisJob.updateMany({ ownerId, active: true }, { $set: { cancelRequested: true } });
   const projects = await Project.find({ ownerId }).lean();
-  for (const p of projects) await deleteRepositoryData({ _id: p._id, ownerId });
+  for (const p of projects) { await deleteRepositoryData({ _id: p._id, ownerId }); await deleteDocumentation(p._id, ownerId); }
   await Project.deleteMany({ ownerId });
 }
 
-module.exports = { hasActiveJob, deleteRepositoryData, refreshAnalysisStatus, deleteAllProjectsOfUser };
+module.exports = { deleteDocumentation, hasActiveJob, deleteRepositoryData, refreshAnalysisStatus, deleteAllProjectsOfUser };

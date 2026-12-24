@@ -54,6 +54,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/webauthn", webauthnRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/projects/:projectId/repository", require("./routes/repositories"));
+app.use("/api/projects/:projectId/docs", require("./routes/documentation"));
 app.use("/api/projects/:projectId", require("./routes/analysis"));
 
 app.use((req, res) => res.status(404).json({ message: "Route not found." }));

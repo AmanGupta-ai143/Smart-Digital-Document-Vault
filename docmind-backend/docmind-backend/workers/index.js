@@ -7,7 +7,8 @@ require("dotenv").config();
 const os = require("os");
 const mongoose = require("mongoose");
 const queue = require("../services/jobQueue");
-const { runOne } = require("./repositoryWorker");
+const { runOne: runImport } = require("./repositoryWorker");
+const { runOne: runDocumentation } = require("./documentationWorker");
 const { JOB } = require("../config/limits");
 
 const workerId = `${os.hostname()}-${process.pid}`;
@@ -27,8 +28,8 @@ async function main() {
       console.error("[worker] could not claim a job:", err.message);
     }
     if (!job) { await sleep(JOB.POLL_MS); continue; }
-    console.log(`[worker] running job ${job._id} (attempt ${job.attempts})`);
-    await runOne(job);
+    console.log(`[worker] running ${job.type} job ${job._id} (attempt ${job.attempts})`);
+    await (job.type === "documentation" ? runDocumentation(job) : runImport(job));
   }
 
   await mongoose.disconnect();

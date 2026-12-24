@@ -13,6 +13,10 @@ const MODELS = [
   require("../models/AnalysisJob"), // includes the partial unique index: one active job per project
   require("../models/Analysis"),
   require("../models/CodeFile"),
+  require("../models/CodeSymbol"),
+  require("../models/Dependency"),
+  require("../models/Documentation"),
+  require("../models/DocumentationVersion"),
 ];
 
 (async () => {

@@ -147,6 +147,7 @@ router.delete("/:projectId", loadOwnedProject, async (req, res, next) => {
       return res.status(409).json({ message: "An import is in progress. Cancel it before deleting the project." });
     }
     await projectService.deleteRepositoryData(req.project);
+    await projectService.deleteDocumentation(_id, req.user._id);
     await req.project.deleteOne();
     await logActivity(req.user._id, "project_deleted", `Deleted project "${name}".`, { projectId: _id });
     res.json({ message: "Project deleted." });

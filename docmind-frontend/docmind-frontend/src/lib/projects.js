@@ -36,3 +36,20 @@ export const SKIP_REASONS = {
   symlink: "Symbolic link, skipped",
   file_limit: "Over the file limit, skipped",
 };
+
+export const DOC_LABELS = {
+  overview: "Project overview",
+  installation: "Installation guide",
+  architecture: "Architecture",
+  api: "API reference",
+  database: "Database",
+  code: "Code modules",
+  development: "Development guide",
+};
+
+// Who stands behind a document's text.
+export const CONTENT_STATUS = {
+  ai_generated: { label: "AI-generated", tone: "slate" },
+  user_edited: { label: "Edited by you", tone: "teal" },
+  verified: { label: "Verified", tone: "emerald" },
+};

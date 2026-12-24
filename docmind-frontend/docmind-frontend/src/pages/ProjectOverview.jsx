@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Pencil, Archive, RotateCcw, Trash2, ScanSearch, BookOpenText } from "lucide-react";
 import { Badge, ErrorState } from "../components/ui.jsx";
 import ProjectFormModal from "../components/ProjectFormModal.jsx";
 import DeleteProjectModal from "../components/DeleteProjectModal.jsx";
 import RepositoryPanel from "../components/RepositoryPanel.jsx";
+// Loaded on demand: it brings the Markdown renderer, which most pages do not need.
+const DocumentationPanel = lazy(() => import("../components/DocumentationPanel.jsx"));
 import { useToast } from "../context/ToastContext.jsx";
 import { fmtDate } from "../lib/format.js";
 import { ANALYSIS, DOCS } from "../lib/projects.js";
@@ -81,11 +83,14 @@ export default function ProjectOverview() {
         </Panel>
         <Panel icon={BookOpenText} title="Documentation">
           <Badge tone={DOCS[project.documentationStatus]?.tone}>{DOCS[project.documentationStatus]?.label}</Badge>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-3">Documentation generation arrives in a later release.</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-3">Generate it in the Documentation section below.</p>
         </Panel>
       </div>
 
       <RepositoryPanel projectId={project._id} archived={archived} onChange={load} />
+      <Suspense fallback={<p className="text-sm text-slate-400" aria-busy="true">Loading documentation…</p>}>
+        <DocumentationPanel projectId={project._id} archived={archived} onChange={load} />
+      </Suspense>
 
       <dl className="text-sm grid grid-cols-2 gap-y-2 max-w-md text-slate-600 dark:text-slate-400">
         <dt>Created</dt><dd className="text-slate-900 dark:text-slate-100">{fmtDate(project.createdAt)}</dd>

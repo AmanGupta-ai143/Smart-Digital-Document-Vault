@@ -25,8 +25,15 @@ function createCollection({ defaults = () => ({}), unique = [], partialUnique = 
   const matches = (filter) => { const q = new Query(filter || {}); return (d) => q.test(d); };
   const sortBy = (rows, spec) => {
     if (!spec) return rows;
-    const [[key, dir]] = Object.entries(spec);
-    return [...rows].sort((a, b) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) * (dir < 0 ? -1 : 1));
+    const keys = Object.entries(spec);
+    return [...rows].sort((a, b) => {
+      for (const [key, dir] of keys) {
+        const av = key.split(".").reduce((o, k) => o?.[k], a);
+        const bv = key.split(".").reduce((o, k) => o?.[k], b);
+        if (av !== bv) return (av > bv ? 1 : -1) * (dir < 0 ? -1 : 1);
+      }
+      return 0;
+    });
   };
   const dup = () => Object.assign(new Error("E11000 duplicate key"), { code: 11000 });
   const checkUnique = (doc, ignoreId) => {

@@ -9,8 +9,9 @@ const analysisJobSchema = new mongoose.Schema(
   {
     ownerId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     projectId: { type: mongoose.Schema.Types.ObjectId, ref: "Project", required: true },
-    repositoryId: { type: mongoose.Schema.Types.ObjectId, ref: "Repository" },
-    type: { type: String, enum: ["import"], default: "import" },
+    repositoryId: { type: mongoose.Schema.Types.ObjectId, ref: "Repository" }, // import jobs only
+    type: { type: String, enum: ["import", "documentation"], default: "import" },
+    options: { types: [String] }, // documentation jobs: which documents to write
     revision: String,
 
     status: { type: String, enum: ["queued", "running", "completed", "failed", "cancelled"], default: "queued" },
@@ -24,7 +25,13 @@ const analysisJobSchema = new mongoose.Schema(
 
     progress: { stage: { type: String, default: "queued" }, percent: { type: Number, default: 0 } },
     error: String, // always a safe, user-facing message
-    result: { analysisId: mongoose.Schema.Types.ObjectId, totalFiles: Number },
+    result: {
+      analysisId: mongoose.Schema.Types.ObjectId,
+      totalFiles: Number,
+      generated: [String],
+      failed: [{ _id: false, type: String, error: String }],
+      tokens: { input: Number, output: Number },
+    },
     startedAt: Date,
     finishedAt: Date,
   },

@@ -21,6 +21,7 @@ vi.mock("../api/repository.js", () => ({
   uploadZip: vi.fn(), getJob: vi.fn(), cancelJob: vi.fn(), removeRepository: vi.fn(),
   listFiles: vi.fn().mockResolvedValue({ files: [], total: 0 }),
 }));
+vi.mock("../api/docs.js", () => ({ listDocs: vi.fn().mockResolvedValue({ types: [], canGenerate: false, aiConfigured: true, job: null }) }));
 import * as api from "../api/projects.js";
 
 const proj = (over = {}) => ({

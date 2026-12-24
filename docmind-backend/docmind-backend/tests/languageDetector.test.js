@@ -17,6 +17,8 @@ describe("language detection", () => {
     expect(detectFile("a.ts").analysable).toBe(true);
     expect(detectFile("a.py").analysable).toBe(false);
     expect(detectFile("a.json").analysable).toBe(false);
+    expect(detectFile("vite.config.js")).toMatchObject({ kind: "config", analysable: true }); // config written in JavaScript is still code
+    expect(detectFile("package.json").analysable).toBe(false);
   });
 
   test("classifies configuration, documentation and assets", () => {

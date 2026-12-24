@@ -6,6 +6,10 @@ const models = {
   repository: () => createCollection({ defaults: () => ({ provider: "zip" }), unique: [["projectId"]] }),
   analysis: () => createCollection({ defaults: () => ({ status: "running" }) }),
   codeFile: () => createCollection({ defaults: () => ({ analysable: false, sensitive: false }), unique: [["analysisId", "path"]] }),
+  symbol: () => createCollection({ defaults: () => ({ exported: false }) }),
+  dependency: () => createCollection(),
+  documentation: () => createCollection({ defaults: () => ({ contentStatus: "ai_generated", version: 1, sources: [], warnings: [] }), unique: [["projectId", "type"]] }),
+  docVersion: () => createCollection(),
   job: () => createCollection({
     defaults: () => ({ type: "import", status: "queued", active: true, attempts: 0, maxAttempts: 3, runAfter: new Date(), cancelRequested: false, progress: { stage: "queued", percent: 0 } }),
     partialUnique: { field: "projectId", when: { active: true } },

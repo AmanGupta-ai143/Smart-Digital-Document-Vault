@@ -8,12 +8,12 @@ const { JOB } = require("../config/limits");
  */
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 
-async function enqueue({ ownerId, projectId, repositoryId, revision, type = "import" }) {
+async function enqueue({ ownerId, projectId, repositoryId, revision, type = "import", options }) {
   try {
-    return await AnalysisJob.create({ ownerId, projectId, repositoryId, revision, type, maxAttempts: JOB.MAX_ATTEMPTS });
+    return await AnalysisJob.create({ ownerId, projectId, repositoryId, revision, type, options, maxAttempts: JOB.MAX_ATTEMPTS });
   } catch (err) {
     // The partial unique index (one active job per project) fired: another import is already running.
-    if (err.code === 11000) throw httpError(409, "An import is already in progress for this project.");
+    if (err.code === 11000) throw httpError(409, "Another job is already running for this project.");
     throw err;
   }
 }
