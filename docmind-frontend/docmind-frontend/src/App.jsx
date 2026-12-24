@@ -9,6 +9,8 @@ import SharedView from "./pages/SharedView.jsx";
 import Home from "./pages/Home.jsx";
 import Projects from "./pages/Projects.jsx";
 import ProjectOverview from "./pages/ProjectOverview.jsx";
+import Architecture from "./pages/Architecture.jsx";
+import CodeAssistant from "./pages/CodeAssistant.jsx";
 import ActivityPage from "./pages/Activity.jsx";
 import SecurityCenter from "./pages/Security.jsx";
 import Settings from "./pages/Settings.jsx";
@@ -74,6 +76,8 @@ function AuthedApp() {
           <Route path="/" element={<Home setPage={setPage} />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/:projectId" element={<ProjectOverview />} />
+          <Route path="/projects/:projectId/architecture" element={<Architecture />} />
+          <Route path="/projects/:projectId/assistant" element={<CodeAssistant />} />
           <Route path="/activity" element={<ActivityPage />} />
           <Route path="/security" element={<SecurityCenter />} />
           <Route path="/settings" element={<Settings setPage={setPage} />} />

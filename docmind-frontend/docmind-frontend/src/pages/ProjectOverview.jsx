@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Pencil, Archive, RotateCcw, Trash2, ScanSearch, BookOpenText } from "lucide-react";
 import { Badge, ErrorState } from "../components/ui.jsx";
 import ProjectFormModal from "../components/ProjectFormModal.jsx";
@@ -87,6 +87,8 @@ export default function ProjectOverview() {
         </Panel>
       </div>
 
+      <Link to={`/projects/${project._id}/architecture`} className="inline-block text-sm underline">View architecture diagrams</Link>
+      <Link to={`/projects/${project._id}/assistant`} className="inline-block text-sm underline ml-4">Ask about this code</Link>
       <RepositoryPanel projectId={project._id} archived={archived} onChange={load} />
       <Suspense fallback={<p className="text-sm text-slate-400" aria-busy="true">Loading documentation…</p>}>
         <DocumentationPanel projectId={project._id} archived={archived} onChange={load} />
