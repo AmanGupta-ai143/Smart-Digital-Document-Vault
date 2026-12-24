@@ -7,6 +7,8 @@ import {
 export const PAGE_PATHS = {
   dashboard: "/",
   projects: "/projects",
+  analytics: "/analytics",
+  github: "/settings/integrations/github",
   activity: "/activity",
   security: "/security",
   settings: "/settings",
@@ -44,10 +46,11 @@ export const NAV_GROUPS = [
   { label: "Documentation", items: [{ key: "docs", label: "Documentation", icon: BookOpenText, soon: true }] },
   { label: "AI Tools", items: [{ key: "codebase-assistant", label: "Codebase Assistant", icon: Bot, soon: true }] },
   { label: "Changes", items: [{ key: "changes", label: "Change Intelligence", icon: GitPullRequest, soon: true }] },
-  { label: "Analytics", items: [{ key: "analytics", label: "Documentation Health", icon: BarChart3, soon: true }] },
+  { label: "Analytics", items: [{ key: "analytics", label: "Workspace Analytics", icon: BarChart3 }] },
   {
     label: "Account",
     items: [
+      { key: "github", label: "GitHub Integration", icon: GitPullRequest },
       { key: "activity", label: "Activity", icon: ActivityIcon },
       { key: "security", label: "Security Center", icon: ShieldCheck },
       { key: "settings", label: "Settings", icon: SettingsIcon },
@@ -79,6 +82,6 @@ export const MOBILE_ITEMS = [
 ];
 
 export const PAGE_TITLES = {
-  dashboard: "Dashboard", projects: "Projects", activity: "Activity", security: "Security Center", settings: "Settings",
+  dashboard: "Dashboard", projects: "Projects", analytics: "Workspace Analytics", github: "GitHub Integration", activity: "Activity", security: "Security Center", settings: "Settings",
   vault: "Vault", documents: "My Documents", assistant: "Document Assistant", contacts: "Contacts", reminders: "Reminders",
 };
