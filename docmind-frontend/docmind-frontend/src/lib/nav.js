@@ -7,6 +7,12 @@ import {
 export const PAGE_PATHS = {
   dashboard: "/",
   projects: "/projects",
+  explorer: "/projects",
+  architecture: "/projects",
+  "api-explorer": "/projects",
+  docs: "/projects",
+  "codebase-assistant": "/projects",
+  changes: "/projects",
   analytics: "/analytics",
   github: "/settings/integrations/github",
   activity: "/activity",
@@ -38,14 +44,14 @@ export const NAV_GROUPS = [
   {
     label: "Intelligence",
     items: [
-      { key: "explorer", label: "Codebase Explorer", icon: FileCode2, soon: true },
-      { key: "architecture", label: "Architecture", icon: Network, soon: true },
-      { key: "api-explorer", label: "API Explorer", icon: Webhook, soon: true },
+      { key: "explorer", label: "Codebase Explorer", icon: FileCode2 },
+      { key: "architecture", label: "Architecture", icon: Network },
+      { key: "api-explorer", label: "API Explorer", icon: Webhook },
     ],
   },
-  { label: "Documentation", items: [{ key: "docs", label: "Documentation", icon: BookOpenText, soon: true }] },
-  { label: "AI Tools", items: [{ key: "codebase-assistant", label: "Codebase Assistant", icon: Bot, soon: true }] },
-  { label: "Changes", items: [{ key: "changes", label: "Change Intelligence", icon: GitPullRequest, soon: true }] },
+  { label: "Documentation", items: [{ key: "docs", label: "Documentation", icon: BookOpenText }] },
+  { label: "AI Tools", items: [{ key: "codebase-assistant", label: "Codebase Assistant", icon: Bot }] },
+  { label: "Changes", items: [{ key: "changes", label: "Change Intelligence", icon: GitPullRequest }] },
   { label: "Analytics", items: [{ key: "analytics", label: "Workspace Analytics", icon: BarChart3 }] },
   {
     label: "Account",
