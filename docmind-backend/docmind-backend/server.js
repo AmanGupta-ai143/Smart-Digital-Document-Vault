@@ -55,9 +55,16 @@ app.use("/api/webauthn", webauthnRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/projects/:projectId/repository", require("./routes/repositories"));
 app.use("/api/projects/:projectId/docs", require("./routes/documentation"));
+app.use("/api/projects/:projectId/documentation", require("./routes/docVersions"));
+app.use("/api/documentation", require("./routes/docVersions"));
 app.use("/api/projects/:projectId", require("./routes/analysis"));
 app.use("/api/projects/:projectId/architecture", require("./routes/architecture"));
 app.use("/api/projects/:projectId/assistant", require("./routes/codeAssistant"));
+app.use("/api/projects/:projectId/changes", require("./routes/changes"));
+app.use("/api/integrations/github", require("./routes/github").router);
+app.use("/api/webhooks/github", require("./routes/github").router);
+app.use("/api/analytics", require("./routes/analytics"));
+app.use("/api/projects/:projectId/analytics", require("./routes/analytics"));
 
 app.use((req, res) => res.status(404).json({ message: "Route not found." }));
 app.use(errorHandler);

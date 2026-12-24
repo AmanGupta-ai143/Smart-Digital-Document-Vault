@@ -11,6 +11,10 @@ import Projects from "./pages/Projects.jsx";
 import ProjectOverview from "./pages/ProjectOverview.jsx";
 import Architecture from "./pages/Architecture.jsx";
 import CodeAssistant from "./pages/CodeAssistant.jsx";
+import Changes from "./pages/Changes.jsx";
+import DocumentationHistory from "./pages/DocumentationHistory.jsx";
+import GitHubIntegration from "./pages/GitHubIntegration.jsx";
+import Analytics from "./pages/Analytics.jsx";
 import ActivityPage from "./pages/Activity.jsx";
 import SecurityCenter from "./pages/Security.jsx";
 import Settings from "./pages/Settings.jsx";
@@ -78,6 +82,10 @@ function AuthedApp() {
           <Route path="/projects/:projectId" element={<ProjectOverview />} />
           <Route path="/projects/:projectId/architecture" element={<Architecture />} />
           <Route path="/projects/:projectId/assistant" element={<CodeAssistant />} />
+          <Route path="/projects/:projectId/changes" element={<Changes />} />
+          <Route path="/projects/:projectId/documentation/history" element={<DocumentationHistory />} />
+          <Route path="/settings/integrations/github" element={<GitHubIntegration />} />
+          <Route path="/analytics" element={<Analytics />} />
           <Route path="/activity" element={<ActivityPage />} />
           <Route path="/security" element={<SecurityCenter />} />
           <Route path="/settings" element={<Settings setPage={setPage} />} />
