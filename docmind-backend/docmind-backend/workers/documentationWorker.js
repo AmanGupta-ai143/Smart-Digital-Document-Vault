@@ -17,8 +17,11 @@ async function processDocumentation(job) {
   const { projectId, ownerId } = job;
   const project = await Project.findOne({ _id: projectId, ownerId });
   const repository = await Repository.findOne({ projectId, ownerId });
-  const analysis = repository?.latestAnalysisId ? await Analysis.findOne({ _id: repository.latestAnalysisId, projectId, ownerId }) : null;
-  if (!project || !repository || !analysis || !analysis.insights || analysis.insights.failed) {
+  let analysis = repository?.latestAnalysisId ? await Analysis.findOne({ _id: repository.latestAnalysisId, projectId, ownerId }) : null;
+  if (!analysis) {
+    analysis = await Analysis.findOne({ projectId, ownerId }).sort({ createdAt: -1 });
+  }
+  if (!project || !repository || !analysis || analysis.insights?.failed) {
     throw fatal("Import and analyse code before generating documentation.");
   }
 
