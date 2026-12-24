@@ -49,7 +49,7 @@ router.get("/", async (req, res, next) => {
     const byType = Object.fromEntries(docs.map((d) => [d.type, d]));
     res.json({
       types: DOC_TYPES.map((type) => (byType[type] ? docPublic(byType[type], { outdated: !!repo && byType[type].sourceRevision !== repo.revision, withContent: false }) : { type, title: TITLES[type], contentStatus: null })),
-      canGenerate: !!analysis,
+      canGenerate: Boolean(analysis || repo?.latestAnalysisId || (await require("../models/CodeFile").exists({ projectId: req.project._id, ownerId: req.user._id }))),
       aiConfigured: isAiConfigured(),
       currentRevision: repo?.revision || null,
       job: jobPublic(job),
