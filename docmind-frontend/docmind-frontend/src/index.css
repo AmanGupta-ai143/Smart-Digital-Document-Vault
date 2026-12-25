@@ -2,7 +2,134 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
-body { -webkit-tap-highlight-color: rgba(15, 118, 110, 0.2); }
-button, a { transition: transform 0.1s ease, opacity 0.1s ease, background-color 0.12s ease; }
-button:not(:disabled):active { transform: scale(0.96); opacity: 0.8; }
+/* =====================================================
+   DOCMIND AI — DESIGN SYSTEM (INSPIRED BY DSA SEAT)
+   Preserves DocMind AI identity & routes while adopting
+   a calm, crisp typography, gray-dark & light palette.
+   ===================================================== */
+
+:root {
+  --dm-bg: #f6f7fc;
+  --dm-bg-raised: #eef0f8;
+  --dm-surface: #ffffff;
+  --dm-surface-2: #f1f3fa;
+  --dm-border: #dce0ee;
+  --dm-border-strong: #bcc4dc;
+  --dm-grid: rgba(79, 70, 229, 0.055);
+  --dm-text: #121831;
+  --dm-text-soft: #343d5c;
+  --dm-muted: #56607f;
+  --dm-accent: #4f46e5;
+  --dm-accent-strong: #4338ca;
+  --dm-cyan: #0e7490;
+}
+
+:root.dark {
+  --dm-bg: #121214;
+  --dm-bg-raised: #18181b;
+  --dm-surface: #1e1e22;
+  --dm-surface-2: #27272a;
+  --dm-border: #2c2c31;
+  --dm-border-strong: #3f3f46;
+  --dm-grid: rgba(255, 255, 255, 0.03);
+  --dm-text: #f4f4f5;
+  --dm-text-soft: #d4d4d8;
+  --dm-muted: #9a9aa4;
+  --dm-accent: #6366f1;
+  --dm-accent-strong: #818cf8;
+  --dm-cyan: #22d3ee;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--dm-bg);
+  color: var(--dm-text);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Faint engineering-paper grid matching DSA Seat */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--dm-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dm-grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, #000, transparent 85%);
+}
+
+h1,
+h2,
+h3,
+.font-serif {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+
+/* Harmonize existing Tailwind slate/teal classes with the neutral gray-dark & indigo/cyan tokens */
+.dark .bg-slate-950 {
+  background-color: var(--dm-bg) !important;
+}
+.dark .bg-slate-900 {
+  background-color: var(--dm-surface) !important;
+}
+.dark .bg-slate-800 {
+  background-color: var(--dm-surface-2) !important;
+}
+.dark .border-slate-800,
+.dark .border-slate-700 {
+  border-color: var(--dm-border) !important;
+}
+
+.bg-teal-600,
+.bg-teal-700 {
+  background-color: var(--dm-accent) !important;
+}
+.hover\:bg-teal-700:hover,
+.hover\:bg-teal-800:hover {
+  background-color: var(--dm-accent-strong) !important;
+}
+.text-teal-600,
+.text-teal-700,
+.text-teal-800 {
+  color: var(--dm-accent) !important;
+}
+.dark .text-teal-300,
+.dark .text-teal-400 {
+  color: var(--dm-accent-strong) !important;
+}
+.bg-teal-50 {
+  background-color: rgba(99, 102, 241, 0.1) !important;
+}
+.dark .bg-teal-900\/40 {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+}
+
+button,
+a {
+  transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+:focus-visible {
+  outline: 2px solid var(--dm-cyan);
+  outline-offset: 2px;
+}
