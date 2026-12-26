@@ -76,7 +76,7 @@ export default function Dashboard({ setPage, openDoc, openUpload }) {
               <p className="text-xs text-slate-500 dark:text-neutral-400 truncate">{storage ? `${storageGb(storage.usedBytes)} of ${storageGb(storage.limitBytes)} GB used` : "loading…"}</p>
             </div>
             <div className="h-2 bg-slate-100 dark:bg-neutral-900 rounded-full overflow-hidden mt-2">
-              <div className={`h-full rounded-full transition-all ${barTone}`} style={{ width: `${Math.max(storage ? storagePct : 0, storage ? 2 : 0)}%` }} />
+              <div className={`h-full rounded-full transition-all ${barTone}`} style={{ width: `${storage?.usedBytes > 0 ? Math.max(storagePct, 2) : 0}%` }} />
             </div>
           </div>
           <p className="font-serif text-lg text-slate-900 dark:text-neutral-100 w-12 text-right shrink-0">{storage ? `${storagePct}%` : "—"}</p>
@@ -97,17 +97,17 @@ export default function Dashboard({ setPage, openDoc, openUpload }) {
         {/* Highlighted reminders card — shows what is due without needing a tap */}
         <button
           onClick={() => setPage("reminders")}
-          className="col-span-2 text-left rounded-xl border border-rose-200 bg-gradient-to-br from-rose-50 via-white to-amber-50 p-4 shadow-sm hover:shadow-md transition-shadow dark:from-rose-950/40 dark:via-black dark:to-black dark:border-rose-900/60"
+          className={`col-span-2 text-left rounded-xl border p-4 shadow-sm hover:shadow-md transition-shadow ${upcoming.length || overdue.length ? "border-rose-200 bg-gradient-to-br from-rose-50 via-white to-amber-50 dark:from-rose-950/40 dark:via-neutral-900 dark:to-neutral-900 dark:border-rose-900/60" : "border-slate-200 bg-white dark:bg-black dark:border-neutral-700"}`}
         >
           <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0"><Bell size={17} /></div>
+              <div className={`w-9 h-9 rounded-lg text-white flex items-center justify-center shrink-0 ${upcoming.length || overdue.length ? "bg-rose-600" : "bg-teal-700"}`}><Bell size={17} /></div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">Reminders</p>
                 <p className="text-xs text-slate-500 dark:text-neutral-400">{upcoming.length} pending{overdue.length > 0 ? ` · ${overdue.length} overdue` : ""}</p>
               </div>
             </div>
-            <ChevronRight size={18} className="text-rose-400 shrink-0" />
+            <ChevronRight size={18} className={`shrink-0 ${upcoming.length || overdue.length ? "text-rose-400" : "text-slate-400"}`} />
           </div>
           {nextReminders.length === 0 && overdue.length === 0 ? (
             <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-neutral-300"><CheckCircle2 size={16} className="text-teal-600" /> You're all caught up.</p>
