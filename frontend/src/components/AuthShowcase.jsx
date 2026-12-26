@@ -17,7 +17,7 @@ export default function AuthShowcase() {
     <div className="hidden [@media(min-height:560px)]:block w-full max-w-lg" aria-hidden="true">
       <div className="relative">
         <div className="absolute -inset-6 rounded-[2rem] bg-teal-500/10 blur-3xl" />
-        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-800/70 shadow-2xl">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-800/70 dark:bg-neutral-950 shadow-2xl">
           {/* search bar */}
           <div className="flex items-center gap-3 border-b border-white/5 px-5 py-4">
             <Search size={16} className="text-slate-400" />
@@ -42,7 +42,7 @@ export default function AuthShowcase() {
           </div>
 
           {/* footer */}
-          <div className="flex items-center gap-2 border-t border-white/5 bg-slate-900/40 px-5 py-3 text-xs text-slate-400">
+          <div className="flex items-center gap-2 border-t border-white/5 bg-slate-900/40 dark:bg-neutral-950 px-5 py-3 text-xs text-slate-400">
             <Lock size={13} className="text-teal-300" /> Private storage · Passkey &amp; 2FA protected
           </div>
         </div>

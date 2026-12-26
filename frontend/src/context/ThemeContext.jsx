@@ -10,6 +10,7 @@ function getSystemPrefersDark() {
 function applyThemeClass(theme) {
   const isDark = theme === "dark" || (theme === "system" && getSystemPrefersDark());
   document.documentElement.classList.toggle("dark", isDark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? "#000000" : "#0f766e");
   return isDark;
 }
 

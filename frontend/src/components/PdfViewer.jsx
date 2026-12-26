@@ -22,14 +22,14 @@ export default function PdfViewer({ url, title = "Document" }) {
   const isPhone = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   if (isPhone) {
     return (
-      <div className="flex flex-col items-center text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-5 py-8">
+      <div className="flex flex-col items-center text-center bg-white dark:bg-black border border-slate-200 dark:border-neutral-700 rounded-xl px-5 py-8">
         <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-900/30 flex items-center justify-center mb-4"><FileText size={30} /></div>
-        <p className="text-sm font-medium text-slate-800 dark:text-slate-100 break-all max-w-full">{title}</p>
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 mb-5">PDF document</p>
+        <p className="text-sm font-medium text-slate-800 dark:text-neutral-100 break-all max-w-full">{title}</p>
+        <p className="text-xs text-slate-400 dark:text-neutral-500 mt-1 mb-5">PDF document</p>
         <a href={url} target="_blank" rel="noreferrer" className="w-full bg-teal-700 hover:bg-teal-800 text-white py-3 rounded-lg font-medium text-sm flex items-center justify-center gap-2">
           <ExternalLink size={16} /> Open PDF
         </a>
-        <p className="text-xs text-slate-400 dark:text-slate-500 mt-3">Opens in your phone's PDF viewer.</p>
+        <p className="text-xs text-slate-400 dark:text-neutral-500 mt-3">Opens in your phone's PDF viewer.</p>
       </div>
     );
   }
@@ -49,7 +49,7 @@ export default function PdfViewer({ url, title = "Document" }) {
         <div onClick={() => setMode("inline")} className="fixed inset-0 z-40 bg-black/30" />
       )}
 
-      <div className={`${frameClass} flex flex-col overflow-hidden border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900`}>
+      <div className={`${frameClass} flex flex-col overflow-hidden border border-slate-200 bg-white dark:border-neutral-700 dark:bg-black`}>
         <div className="flex items-center justify-between gap-2 bg-zinc-800 px-3 py-2">
           <p className="truncate text-xs text-slate-200">{title}</p>
           <div className="flex items-center gap-1 shrink-0">
