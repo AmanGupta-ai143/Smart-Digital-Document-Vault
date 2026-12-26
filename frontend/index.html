@@ -32,9 +32,9 @@
       })();
     </script>
     <style>
-      html.dark { color-scheme: dark; background: #000; }
-      html.dark body { background: #000; color: #f5f5f5; }
-      html.dark input:not([type="checkbox"]):not([type="radio"]), html.dark select, html.dark textarea { background-color: #000; color: #f5f5f5; }
+      html.dark { color-scheme: dark; background: #0B1120; }
+      html.dark body { background: #0B1120; color: #F1F5F9; }
+      html.dark input:not([type="checkbox"]):not([type="radio"]), html.dark select, html.dark textarea { background-color: #1B263B; color: #F1F5F9; }
     </style>
 
     <!-- Tailwind via CDN for prototype speed. For production, install Tailwind
@@ -44,7 +44,14 @@
       // 'class' strategy lets us toggle dark mode with a class on <html>
       // instead of only following the OS setting — required for a user-facing
       // Light/Dark/System switch to actually work.
-      tailwind.config = { darkMode: 'class' };
+      tailwind.config = {
+        darkMode: 'class',
+        theme: { extend: { colors: {
+          black: '#0B1120',
+          neutral: { 100: '#F1F5F9', 200: '#DDE3ED', 300: '#C5CDDB', 400: '#A8B3C7', 500: '#8D99AF',
+                     600: '#44536F', 700: '#26334D', 800: '#1B263B', 900: '#131C2E', 950: '#0E1526' }
+        } } }
+      };
     </script>
   </head>
   <body>

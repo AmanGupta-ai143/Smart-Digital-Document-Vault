@@ -59,6 +59,7 @@ export default function Landing({ onGetStarted, onLogin }) {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-teal-50 via-transparent to-transparent dark:from-black" />
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none hidden dark:block bg-[radial-gradient(ellipse_at_75%_50%,rgba(45,212,191,0.12),transparent_55%)]" />
         <div className="relative max-w-6xl mx-auto px-6 pt-6 pb-14 grid lg:grid-cols-[1.15fr_1fr] gap-10 items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide uppercase text-teal-700 bg-teal-50 border border-teal-100 px-3 py-1 rounded-full mb-4 dark:bg-teal-900/40 dark:border-teal-900 dark:text-teal-300"><Sparkles size={12} /> AI-powered document vault</span>
@@ -99,14 +100,14 @@ export default function Landing({ onGetStarted, onLogin }) {
 
       {/* Problem vs solution */}
       <section className="max-w-6xl mx-auto px-6 py-10 grid md:grid-cols-2 gap-6">
-        <Card className="p-7">
+        <Card className="p-7 border-rose-200 dark:border-rose-900/60 dark:!bg-[#1A1726]">
           <p className="text-xs uppercase tracking-wide text-rose-600 mb-2">The problem</p>
           <h3 className="font-serif text-2xl mb-4">Your documents are everywhere.</h3>
           {["Buried in chats, emails, and your photo gallery", "Renewals and warranties lapse before you notice", "Hard to find the right file when you need it"].map((t) => (
             <p key={t} className="flex gap-2 text-sm text-slate-600 dark:text-neutral-400 mb-2"><X size={16} className="text-rose-500 shrink-0 mt-0.5" />{t}</p>
           ))}
         </Card>
-        <Card className="p-7 border-teal-200 dark:border-teal-900">
+        <Card className="p-7 border-teal-200 dark:border-teal-900 dark:!bg-[#11212E]">
           <p className="text-xs uppercase tracking-wide text-teal-700 mb-2 dark:text-teal-300">With DocMind</p>
           <h3 className="font-serif text-2xl mb-4">Organization without the effort.</h3>
           {["Upload once and AI sorts and summarizes it", "Reminders for dates that matter", "Ask a question and get the answer from your files"].map((t) => (
