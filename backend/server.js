@@ -22,8 +22,10 @@ const app = express();
 
 connectDB();
 
+const allowedOrigins = [process.env.CLIENT_URL, process.env.EXTRA_ORIGIN].filter(Boolean);
+
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: "2mb" }));
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 

@@ -57,7 +57,8 @@ router.get("/:token/file", async (req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
     res.removeHeader("X-Frame-Options");
-    res.setHeader("Content-Security-Policy", `frame-ancestors ${process.env.CLIENT_URL || "*"}`);
+    const frameAncestors = [process.env.CLIENT_URL, process.env.EXTRA_ORIGIN].filter(Boolean).join(" ") || "*";
+    res.setHeader("Content-Security-Policy", `frame-ancestors ${frameAncestors}`);
     Readable.fromWeb(upstream.body).pipe(res);
   } catch (err) {
     next(err);
