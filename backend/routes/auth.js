@@ -16,6 +16,22 @@ const notify = require("../utils/notify");
 const { sendLoginAlertEmail, sendVerificationEmail, sendPasswordResetEmail } = require("../utils/email");
 
 const router = express.Router();
+const rateLimit = require("express-rate-limit");
+
+const options = {
+  windowMs: 15 * 60 * 1000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts. Please try again in 15 minutes." },
+};
+
+// Counts only failed attempts
+const guessLimiter = rateLimit({ ...options, max: 5, skipSuccessfulRequests: true });
+// Counts every request, to stop reset-email spam
+const emailLimiter = rateLimit({ ...options, max: 5 });
+
+router.use(["/login", "/2fa/login-verify", "/reset-password"], guessLimiter);
+router.use("/forgot-password", emailLimiter);
 
 function validate(req, res, next) {
   const errors = validationResult(req);

@@ -18,7 +18,8 @@ const settingsRoutes = require("./routes/settings");
 const notificationRoutes = require("./routes/notifications");
 const webauthnRoutes = require("./routes/webauthn");
 
-const app = express();
+const app = express(); 
+app.set("trust proxy", 1);
 
 connectDB();
 
